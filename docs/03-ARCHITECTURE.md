@@ -146,15 +146,16 @@ Current state:
 
 For a release:
 
-- Provide `Portable.Brave.Updater.v<Version>.7z`.
+- Provide `Portable.Brave.Updater.v<Version>.zip` (primary), `.7z` (self-update) and the bootstrap `.exe`.
 - Keep `Version.txt` and release asset names consistent.
-- Optionally add hash verification.
+- Repair downloads verify the ZIP against `SHA256SUMS.txt`.
 - Optionally disable self-update or offer `--self-update` as an opt-in.
 
 ## 9. Security
 
 - No downloads without HTTPS.
 - Optional: verify Authenticode signature of Brave installers.
+- Package repair verifies SHA256 of the downloaded ZIP.
 - Optional: verify SHA256 of the self-update archive.
 - No elevation required.
 - No secrets in logs.

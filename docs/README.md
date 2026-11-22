@@ -1,6 +1,6 @@
 # PorBraveUpd-fixes - Project Documentation
 
-Last updated: 2026-11-02  
+Last updated: 2026-11-08
 Base: fork `yasuoiwakura/PorBraveUpd-fixes`  
 Upstream: `UndertakerBen/PorBraveUpd`
 
@@ -46,6 +46,7 @@ Planned core features:
 | `08-PORTABLEAPPS-INTEGRATION.md` | Planned PortableApps.com integration, options and findings |
 | `09-PAF-FUTURE.md` | Future full PAF build, naming, self-update policy and launcher adapters |
 | `RELEASES.md` | Release index and note on milestones |
+| `RELEASE-NOTES-1.4.11.md` | Release notes for 1.4.11 |
 | `RELEASE-NOTES-1.4.10.md` | Release notes for 1.4.10 |
 | `RELEASE-NOTES-1.3.3.37.md` | Release notes for 1.3.3.37 |
 | `RELEASE-NOTES-1.3.3.7.md` | Release notes for 1.3.3.7 |
@@ -62,13 +63,15 @@ Planned core features:
 - Retargeting to .NET Framework 4.8: done (2026-11-02)
 - GitHub URLs switched to fork: done (2026-11-02)
 - Launchers at 1.3.3.7 and `Launcher.7z` rebuilt: done (2026-11-02)
-- Updater version: 1.4.10
-- Build: successful (2026-11-02)
-- Local release package: `dist/Portable.Brave.Updater.v1.4.10.7z`
+- Updater version: 1.4.11
+- Build: successful (2026-11-08)
+- Local release packages: `dist/Portable.Brave.Updater.v1.4.11.zip`, `.7z` and bootstrap `.exe`
 - GitHub Actions: `build`, `ci` (PR/manual), `nightly` (changed `dev` only) and `release`; dev builds are artifacts
 - CLI implementation: done (MVP)
+- Package repair/full install: done (`--repair`, GUI prompt, SHA256 verification)
 - CLI smoke tests: `--help`, `--version`, invalid arguments, `--check`, `--dry-run`, `--quiet`, `--log`, `--wait-for-brave` (2026-11-02)
+- Repair smoke tests: success, hash mismatch, missing files without `--repair`, offline failure
 - Batch test scripts included in the package: `update_and_close.bat`, `update_and_run_brave.bat`
-- PortableApps.com integration: Phase 1 implemented in the updater GUI; Platform launch test pending; see `docs/08-PORTABLEAPPS-INTEGRATION.md`
+- PortableApps.com integration: Phase 1 and the GUI/CLI deployment helper implemented; Platform launch test pending; see `docs/08-PORTABLEAPPS-INTEGRATION.md`
 - Future full PAF build: documented, not implemented; see `docs/09-PAF-FUTURE.md`
 - Baseline smoke test with a real update: open

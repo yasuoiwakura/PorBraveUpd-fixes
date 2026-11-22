@@ -36,6 +36,11 @@ namespace Portable_Brave_Updater
                 return 2;
             }
 
+            if (options.PortableAppsInstall)
+            {
+                return PortableAppsInstaller.RunCli(options);
+            }
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Environment.CurrentDirectory = Path.GetDirectoryName(Application.ExecutablePath);

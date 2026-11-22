@@ -21,7 +21,7 @@ The fork started as an exact copy of the upstream repository. It now contains lo
 | Update protocol | Brave/Omaha `update2` via HTTPS POST and XML |
 | Extraction | external `Bin/7zr.exe` |
 | Shortcuts | COM `IWshRuntimeLibrary` / `WScript.Shell` |
-| Release | `.7z` with `Bin/7zr.exe`, `Bin/Launcher/*.exe` and updater EXE |
+| Release | `.zip` (primary), `.7z` (self-update/back-compat) and bootstrap EXE, each with `Bin/7zr.exe`, `Bin/Launcher/*.exe` and updater EXE |
 | License | MIT, Copyright 2020 UndertakerBen |
 
 Important code locations:

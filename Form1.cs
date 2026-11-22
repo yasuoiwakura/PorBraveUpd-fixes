@@ -14,8 +14,8 @@ namespace Brave_Updater
 {
     public partial class Form1 : Form
     {
-        private const string RepositoryUrl = "https://github.com/yasuoiwakura/PorBraveUpd-fixes";
-        private const string RawMasterUrl = "https://raw.githubusercontent.com/yasuoiwakura/PorBraveUpd-fixes/master";
+        internal const string RepositoryUrl = "https://github.com/yasuoiwakura/PorBraveUpd-fixes";
+        internal const string RawMasterUrl = "https://raw.githubusercontent.com/yasuoiwakura/PorBraveUpd-fixes/master";
 
         public static string[] ring = new string[8] { "Nightly", "Dev", "Beta", "Stable", "Nightly", "Dev", "Beta", "Stable" };
         public static string[] arappid = new string[8] { "C6CB981E-DB30-4876-8639-109F8933582C", "CB2150F2-595F-4633-891A-E39720CE0531", "103BD053-949B-43A8-9120-2E424887DE11", "AFE6A462-C574-4B8A-AF43-4CC60DF4563B", "C6CB981E-DB30-4876-8639-109F8933582C", "CB2150F2-595F-4633-891A-E39720CE0531", "103BD053-949B-43A8-9120-2E424887DE11", "AFE6A462-C574-4B8A-AF43-4CC60DF4563B" };
@@ -97,6 +97,7 @@ namespace Brave_Updater
                     }
                 };
                 Controls.Add(portableAppsButton);
+                Shown += async (sender, args) => await EnsureRuntimeFilesAsync(null);
             }
             try
             {
@@ -468,7 +469,7 @@ namespace Brave_Updater
         }
         private async Task Testing()
         {
-            if (ShowRuntimeDependencyError(GetMissingRuntimeFiles(null)))
+            if (!await EnsureRuntimeFilesAsync(null))
             {
                 return;
             }
@@ -579,6 +580,91 @@ namespace Brave_Updater
             return true;
         }
 
+        private string FormatRepairPrompt()
+        {
+            switch (culture1.TwoLetterISOLanguageName)
+            {
+                case "de":
+                    return "Jetzt das vollständige Paket herunterladen und reparieren?";
+                default:
+                    return "Download the full package and repair now?";
+            }
+        }
+
+        private async Task<bool> EnsureRuntimeFilesAsync(IEnumerable<string> launcherNames)
+        {
+            List<string> missing = GetMissingRuntimeFiles(launcherNames);
+            if (missing.Count == 0)
+            {
+                return true;
+            }
+
+            if (Headless)
+            {
+                if (!cliOptions.Repair)
+                {
+                    LogError(FormatMissingRuntimeFiles(missing));
+                    CliExitCode = 7;
+                    return false;
+                }
+            }
+            else
+            {
+                string prompt = FormatMissingRuntimeFiles(missing) + Environment.NewLine + Environment.NewLine + FormatRepairPrompt();
+                if (MessageBox.Show(prompt, "Portable Brave Updater", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                {
+                    return false;
+                }
+            }
+
+            PackageRepairResult repair;
+            try
+            {
+                repair = await Task.Run(() => PackageRepair.Ensure(applicationPath, Application.ProductVersion, message =>
+                {
+                    if (Headless)
+                    {
+                        LogInfo(message);
+                    }
+                }));
+            }
+            catch (Exception ex)
+            {
+                repair = new PackageRepairResult { Error = ex.Message };
+            }
+
+            if (!repair.Success)
+            {
+                string message = "Repair failed: " + repair.Error;
+                if (Headless)
+                {
+                    LogError(message);
+                    CliExitCode = repair.NetworkError ? 4 : 1;
+                }
+                else
+                {
+                    MessageBox.Show(message, "Portable Brave Updater", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+
+                return false;
+            }
+
+            missing = GetMissingRuntimeFiles(launcherNames);
+            if (missing.Count == 0)
+            {
+                return true;
+            }
+
+            if (Headless)
+            {
+                LogError(FormatMissingRuntimeFiles(missing));
+                CliExitCode = 7;
+                return false;
+            }
+
+            return !ShowRuntimeDependencyError(missing);
+        }
+
         private void RunSevenZip(string arguments)
         {
             string sevenZip = Path.Combine(applicationPath, "Bin", "7zr.exe");
@@ -614,8 +700,7 @@ namespace Brave_Updater
 
         public async Task DownloadFile(int a, int b, int c, int d)
         {
-            List<string> missing = GetMissingRuntimeFiles(new string[] { instDir[b] + " Launcher.exe" });
-            if (ShowRuntimeDependencyError(missing))
+            if (!await EnsureRuntimeFilesAsync(new string[] { instDir[b] + " Launcher.exe" }))
             {
                 return;
             }
@@ -1350,9 +1435,9 @@ namespace Brave_Updater
             {
 
             }
-            void UpdateButton_Click(object sender, EventArgs e)
+            async void UpdateButton_Click(object sender, EventArgs e)
             {
-                if (ShowRuntimeDependencyError(GetMissingRuntimeFiles(null)))
+                if (!await EnsureRuntimeFilesAsync(null))
                 {
                     return;
                 }
@@ -1374,8 +1459,8 @@ namespace Brave_Updater
                         "\"" + applicationPath + "\\Bin\\7zr.exe\" e \"" + applicationPath + "\\Portable.Brave.Updater.v" + version + ".7z\" -o\"" + applicationPath + "\" \"Portable Brave Updater.exe\"" + " -y\n" +
                         "call cmd /c Start /b \"\" " + "\"" + applicationPath + "\\Portable Brave Updater.exe\"\n" +
                         "del /f /q \"" + applicationPath + "\\Portable.Brave.Updater.v" + version + ".7z\"\n" +
-                        "del /f /q \"" + applicationPath + "\\Update.cmd\" && exit\n" +
-                        "exit\n");
+                        "del /f /q \"" + applicationPath + "\\Update.cmd\" && exit /b\n" +
+                        "exit /b\n");
 
                     string arguments = " /c call Update.cmd";
                     Process process = new Process();

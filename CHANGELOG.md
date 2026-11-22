@@ -4,10 +4,25 @@ All notable changes to this fork.
 
 ## [Unreleased]
 
+### Added
+
+- PortableApps deployment helper: detects a running `PortableAppsPlatform.exe` (fallback: `Start.exe` or an explicit path), resolves the Apps folder, copies only updater-owned files and regenerates the PortableApps metadata in the target.
+- PortableApps dialog: target folder selection, Detect, Select `Start.exe` and preservation of existing target settings.
+- CLI: `--portableapps-install`, `--portableapps-target`, `--portableapps-dir`, `--portableapps-start-exe` and `--portableapps-backup`; exit code 8 for missing or ambiguous PortableApps locations.
+
+## 1.4.11 - 2026-11-08
+
+### Added
+
+- Full package repair / bootstrap: a lone `Portable Brave Updater.exe` can download `Portable.Brave.Updater.v<version>.zip`, verify `SHA256SUMS.txt`, and restore `Bin\7zr.exe`, all launchers and support files.
+- New CLI option `--repair` for non-interactive package repair.
+- Release assets now include `.zip` (primary manual download) and a bootstrap `.exe`; `.7z` remains for self-update and backward compatibility.
+
 ### Changed
 
 - Self-update: when the online version is older than the installed one, show a red inline warning instead of no feedback; the update controls stay visible but the update button is disabled.
 - Version comparison now normalizes the component count, so `1.4.10` and `1.4.10.0` compare as equal.
+- `build.ps1` creates `.zip`, `.7z` and the bootstrap `.exe` and writes SHA256 hashes for all three.
 - Bumped updater version to `1.4.11`.
 
 ## 1.4.10 - 2026-11-06

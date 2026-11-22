@@ -122,8 +122,25 @@ finally {
     Pop-Location
 }
 
-$hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash
-"$hash  $(Split-Path -Leaf $archive)" | Set-Content -LiteralPath (Join-Path $output "SHA256SUMS.txt") -Encoding ASCII
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zipArchive = Join-Path $output "Portable.Brave.Updater.v$Version.zip"
+[System.IO.Compression.ZipFile]::CreateFromDirectory(
+    $stage,
+    $zipArchive,
+    [System.IO.Compression.CompressionLevel]::Optimal,
+    $false)
 
-Write-Host "Archive: $archive"
-Write-Host "SHA256: $hash"
+$bootstrapExe = Join-Path $output "Portable.Brave.Updater.v$Version.exe"
+Copy-Item -LiteralPath $mainExe -Destination $bootstrapExe
+
+$assets = @($archive, $zipArchive, $bootstrapExe)
+$sumLines = foreach ($asset in $assets) {
+    $assetHash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash
+    "$assetHash  $(Split-Path -Leaf $asset)"
+}
+$sumLines | Set-Content -LiteralPath (Join-Path $output "SHA256SUMS.txt") -Encoding ASCII
+
+foreach ($asset in $assets) {
+    Write-Host "Archive: $asset"
+}
+Write-Host "SHA256: $($sumLines -join '; ')"

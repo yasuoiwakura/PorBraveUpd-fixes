@@ -68,14 +68,14 @@ Used for:
 Important:
 
 - Self-update is still active but points to the fork.
-- The fork's updater and `Version.txt` are at `1.4.10`; a 1.4.10 build therefore does not offer a self-update.
+- The fork's updater and `Version.txt` are at `1.4.11`; a 1.4.11 build therefore does not offer a self-update.
 - Older 1.3.0.0 builds can update only after the matching release asset exists.
-- Before bumping the version, publish `Portable.Brave.Updater.v<Version>.7z` under the fork; otherwise the self-update download fails.
+- Before bumping the version, publish `Portable.Brave.Updater.v<Version>.zip`, `.7z` and the bootstrap `.exe` under the fork; otherwise self-update and repair fail.
 - Self-update can be disabled later if desired.
 
 For a release:
 
-- Keep release asset names consistent: `Portable.Brave.Updater.v<Version>.7z`.
+- Keep release asset names consistent: `Portable.Brave.Updater.v<Version>.zip`, `.7z` and `.exe`.
 - Update `Version.txt` in the repository root.
 - Update `Launcher/Version.txt` if launchers are rebuilt.
 - Optionally add hash verification to self-update.
@@ -90,15 +90,15 @@ Keep these consistent:
 | `Version.txt` | Version read by self-update |
 | `Launcher/Version.txt` | Launcher update version, currently `1.3.3.7` |
 | `Launcher/Launcher.7z` | Launcher archive used by `CheckLauncher()` |
-| Release tag | e.g. `v1.4.10` |
-| Release asset | `Portable.Brave.Updater.v1.4.10.7z` |
+| Release tag | e.g. `v1.4.11` |
+| Release assets | `Portable.Brave.Updater.v1.4.11.zip`, `.7z`, `.exe` |
 | Dev artifact | Timestamped Actions artifact, not self-update capable |
 
 Recommendation: keep semantic versioning or the existing four-part .NET version.
 
 Important:
 
-- The updater is at `1.4.10`; the launchers remain at `1.3.3.7`.
+- The updater is at `1.4.11`; the launchers remain at `1.3.3.7`.
 - Before a stable release, set `Version.txt` and `AssemblyFileVersion` of the updater to the same new version.
 - Dev artifacts must never change `Version.txt`.
 
@@ -148,12 +148,14 @@ Important:
 - [ ] Tag pushed explicitly.
 - [ ] Remote tag verified with `git ls-remote`.
 - [ ] `release` workflow completed successfully.
-- [ ] Release asset `Portable.Brave.Updater.v<Version>.7z` exists.
+- [ ] Release assets `Portable.Brave.Updater.v<Version>.zip`, `.7z` and `.exe` exist.
+- [ ] `SHA256SUMS.txt` contains hashes for all three assets.
 - [ ] Test the self-update path if enabled.
+- [ ] Test the repair path with a lone bootstrap EXE.
 
 ### Git tag and push
 
-Replace `<version>` with the release version, for example `1.4.10`.
+Replace `<version>` with the release version, for example `1.4.11`.
 
 1. Check the tag target:
 
@@ -185,10 +187,13 @@ Replace `<version>` with the release version, for example `1.4.10`.
    git ls-remote --tags github v<version>
    ```
 
-5. Check GitHub Actions -> `release` and confirm the release asset:
+5. Check GitHub Actions -> `release` and confirm the release assets:
 
    ```text
+   Portable.Brave.Updater.v<version>.zip
    Portable.Brave.Updater.v<version>.7z
+   Portable.Brave.Updater.v<version>.exe
+   SHA256SUMS.txt
    ```
 
 Notes:

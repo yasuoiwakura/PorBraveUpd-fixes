@@ -1,6 +1,6 @@
 # 7zr.exe
 
-Runtime dependency of the Portable Brave Updater for extracting Brave installers and `Launcher.7z`.
+Runtime dependency of the Portable Brave Updater for extracting Brave installers and `Launcher.7z`. It is not used for package repair; repair uses the built-in .NET ZIP support.
 
 | Item | Value |
 |---|---|

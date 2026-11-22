@@ -112,13 +112,13 @@ Deliberately without `--includeRecommended`, so .NET 8/9 SDK is not installed un
 
 ### 7-Zip
 
-To create the release `.7z`:
+`build.ps1` creates the release `.7z` with `tools/7zr/7zr.exe`; no full 7-Zip installation is required. The `.zip` asset and the bootstrap EXE are created with built-in .NET classes.
 
 ```powershell
 winget install 7zip.7zip
 ```
 
-For the prototype, using `tools/7zr/7zr.exe` is enough.
+A full 7-Zip installation is only useful for manually inspecting the archives.
 
 ## 4. Retarget the project to .NET Framework 4.8
 
@@ -156,7 +156,7 @@ After retargeting, the launchers must be rebuilt. For the first prototype, preco
 
 The repository does not contain a compiled `Bin/` folder. It does contain `tools/7zr/7zr.exe`; `build.ps1` copies it into the staging `Bin/` folder.
 
-The official release `.7z` contains:
+The release packages (`.zip` and `.7z`) contain:
 
 ```text
 Bin/7zr.exe
@@ -188,7 +188,7 @@ This avoids the legacy .NET 4.0 launcher problem.
 3. Copy outputs to `Bin/Launcher/`.
 4. Copy `7zr.exe` from `tools/7zr/` or the official release into `Bin/`.
 5. Build the main project.
-6. Package everything with 7-Zip.
+6. Run `build.ps1`, which packages everything as `.7z` and `.zip`, copies the bootstrap EXE and writes `SHA256SUMS.txt`.
 
 ## 6. Build commands
 
@@ -251,7 +251,9 @@ If the `ci` workflow is disabled in the GitHub Actions UI, the separate `nightly
 - assembles `dist/staging`
 - copies `tools/7zr/7zr.exe` to `Bin/7zr.exe`
 - creates `dist/Portable.Brave.Updater.v<Version>.7z`
-- creates `dist/SHA256SUMS.txt`
+- creates `dist/Portable.Brave.Updater.v<Version>.zip`
+- creates `dist/Portable.Brave.Updater.v<Version>.exe` (bootstrap)
+- creates `dist/SHA256SUMS.txt` with all three hashes
 
 Artifacts:
 
@@ -262,7 +264,7 @@ Artifacts:
 
 Dev artifact:
 
-- contains `.7z`, `SHA256SUMS.txt`, `BUILD-INFO.txt`
+- contains `.zip`, `.7z`, bootstrap `.exe`, `SHA256SUMS.txt`, `BUILD-INFO.txt`
 - retention: 30 days
 - permissions: `contents: read` only
 - no release, no tag, no repo write
@@ -271,8 +273,8 @@ Dev artifact:
 Release:
 
 - trigger only on tag `v*`
-- verifies tag, `Version.txt`, `AssemblyFileVersion`, asset name and that release docs exist
-- uploads `.7z` and `SHA256SUMS.txt`
+- verifies tag, `Version.txt`, `AssemblyFileVersion`, asset names and that release docs exist
+- uploads `.zip`, `.7z`, the bootstrap `.exe` and `SHA256SUMS.txt`
 - does not commit `Version.txt`
 - tag must point to `master`; the updater reads `Version.txt` from `master`
 - release notes are read from `docs/RELEASE-NOTES-<Version>.md` (required)
@@ -345,11 +347,13 @@ https://raw.githubusercontent.com/yasuoiwakura/PorBraveUpd-fixes/master/Launcher
 https://raw.githubusercontent.com/yasuoiwakura/PorBraveUpd-fixes/master/Launcher/Launcher.7z -> HTTP 200
 ```
 
-Local release package:
+Local release packages:
 
 ```text
-dist/Portable.Brave.Updater.v1.4.10.7z
-Checksum: see dist/SHA256SUMS.txt
+dist/Portable.Brave.Updater.v1.4.11.zip
+dist/Portable.Brave.Updater.v1.4.11.7z
+dist/Portable.Brave.Updater.v1.4.11.exe
+Checksums: see dist/SHA256SUMS.txt
 ```
 
 Build artifacts are kept out of the repository by `.gitignore`.

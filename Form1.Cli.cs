@@ -40,6 +40,25 @@ namespace Brave_Updater
                     }
                 }
 
+                if (cliOptions.Repair)
+                {
+                    List<string> missingRuntime = GetMissingRuntimeFiles(null);
+                    if (missingRuntime.Count == 0)
+                    {
+                        LogInfo("Runtime package is complete.");
+                    }
+                    else if (!await EnsureRuntimeFilesAsync(null))
+                    {
+                        return;
+                    }
+
+                    if (!cliOptions.UpdateSpecified)
+                    {
+                        CliExitCode = 0;
+                        return;
+                    }
+                }
+
                 if (initializationException != null)
                 {
                     LogError("Version check failed: " + initializationException.Message);
@@ -83,11 +102,8 @@ namespace Brave_Updater
 
                 if (launcherNames.Count > 0)
                 {
-                    List<string> missing = GetMissingRuntimeFiles(launcherNames);
-                    if (missing.Count > 0)
+                    if (!await EnsureRuntimeFilesAsync(launcherNames))
                     {
-                        LogError(FormatMissingRuntimeFiles(missing));
-                        CliExitCode = 7;
                         return;
                     }
                 }

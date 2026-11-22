@@ -1,7 +1,7 @@
-# 08 - PortableApps.com Integration (Planned Feature)
+# 08 - PortableApps.com Integration
 
-Status: Phase 1 implemented; Platform launch test pending  
-Last updated: 2026-11-06
+Status: Phase 1 and the deployment helper implemented; Platform launch test pending
+Last updated: 2026-11-09
 
 ## 1. Summary
 
@@ -230,23 +230,61 @@ Planned handling:
 - hide the unwanted entry in the Platform menu if desired
 - do not remove `Brave Launcher.exe`; the updater uses it for single-folder launches
 
-### 6.5 Planned deployment helper
+### 6.5 Deployment helper (implemented)
 
-A later optional helper:
+The PortableApps dialog and the CLI can copy the updater files into a detected
+PortableApps installation. This is a deliberate semi-automatic step, not an
+automatic action at startup.
+
+Detection order:
+
+1. Running `PortableAppsPlatform.exe`; the Apps folder is the parent of
+   `PortableApps.com`.
+2. Running `Start.exe` with PortableApps.com version information; the portable
+   root is the EXE folder and the Apps folder is `<root>\PortableApps`.
+3. An explicit path: `--portableapps-dir` or `--portableapps-start-exe`.
+4. `%USERPROFILE%\PortableApps` and the current folder as read-only fallbacks.
+
+No drive scan is performed. If multiple installations are running, the user
+must select `Start.exe` or pass an explicit path.
+
+Copy policy:
+
+- Source is the folder that contains the running updater.
+- Target is `<Apps>\<TargetName>`, default `BravePortable`.
+- Copied: `Portable Brave Updater.exe`, its config, `Bin\7zr.exe`,
+  `Bin\Launcher\*.exe`, README, LICENSE, third-party notice and the batch
+  helpers.
+- Never copied or deleted: `Brave\`, `profile\`, `App\`, `Brave Launcher.exe`,
+  `PortableBraveUpdater.ini`, generated batches, logs and backups.
+- Existing updater files are compared by size, timestamp and SHA256; unchanged
+  files are skipped.
+- Files are written through temporary files to avoid half-written targets.
+- A running updater in the target and locked target files are detected before
+  copying.
+
+After copying, the existing metadata generator writes `App\AppInfo\appinfo.ini`,
+icons, the optional update batch and `PortableBraveUpdater.ini` in the target.
+Existing target settings are reused when present. The generator is not
+duplicated; the deployment helper calls the same code as the normal dialog.
+
+The PortableApps Platform still has to refresh its app list manually:
+`Apps > Refresh App Icons` or a Platform restart.
+
+CLI:
 
 ```text
-tools/Deploy-BravePortable.ps1
+Portable Brave Updater.exe --portableapps-install
+Portable Brave Updater.exe --portableapps-install --portableapps-target BravePortable
+Portable Brave Updater.exe --portableapps-install --portableapps-dir P:\PA\PortableApps
+Portable Brave Updater.exe --portableapps-install --portableapps-start-exe P:\PA\Start.exe
 ```
 
-Planned behavior:
+`--dry-run` prints the copy plan without changing files. Missing or ambiguous
+PortableApps locations use exit code 8.
 
-- copy/update the updater package into `P:\PA\PortableApps\BravePortable`
-- preserve `Brave\`, `profile\`, `Bin\` and `Version.log`
-- optionally create/update `Portable Brave Updater.exe.pap.ini`
-- validate the updater and launcher paths
-- print the manual Platform refresh instruction
-
-The helper is documented but not implemented yet.
+The older planned `tools\Deploy-BravePortable.ps1` helper is not needed; the
+function lives in the updater so the GUI and CLI share the same implementation.
 
 ### 6.6 Acceptance criteria
 
@@ -258,6 +296,9 @@ The helper is documented but not implemented yet.
 - `profile\` and `Brave\` are not moved or modified by the integration.
 - The Platform is not modified programmatically.
 - Documentation explains that the Platform does not auto-update custom `AppID`s.
+- Deployment copies only updater-owned files and preserves `Brave\`, `profile\` and `App\AppInfo`.
+- Deployment never runs automatically at updater startup.
+- Missing or ambiguous PortableApps locations do not cause writes.
 
 ### 6.7 Non-goals
 
@@ -315,13 +356,15 @@ Rejected for now because:
 - A wrapper executable is not worth the taskbar/process-tracking complexity.
 - `appinfo.ini` `Start` is treated as a plain path; the PAF 3.9 spec forbids double quotes in `[Control]` fields and arguments are not supported. Unquoted values with spaces work; a batch/shim is only needed to pass arguments.
 - The official `.pap.ini` parameter mechanism is the reliable way to pass arguments to a non-PAF app, but it cannot select between two Start entries.
+- The running `PortableAppsPlatform.exe` process is a reliable source for the installation path; `Start.exe` is only a fallback and must be validated through its version information.
+- Deployment should copy only updater-owned files and reuse the existing metadata generator; copying `Brave\` or `profile\` is unnecessary and risky.
 
 ## 9. Open decisions
 
 1. Should the default Platform entry be `Brave Launcher.exe` (fast start) or `Portable Brave Updater.exe` (update-on-start)?
 2. Should the optional `.pap.ini` be included by default in the package or only documented?
 3. Should duplicate Platform entries be hidden manually, or should the launcher file be moved later with updater changes?
-4. Should the deployment helper be implemented now or only documented?
+4. ~~Should the deployment helper be implemented now or only documented?~~ Implemented as a GUI/CLI deployment helper; see 6.5.
 5. Should a full PAF build and multi-launcher adapters be pursued later? See `09-PAF-FUTURE.md`.
 
 ## 10. References

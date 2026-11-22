@@ -34,7 +34,18 @@ Bin\
    └─ ...
 ```
 
-If only the EXE is copied, the updater can download the Brave installer but cannot unpack it. The GUI and CLI now report the exact missing path before downloading, for example `Bin\7zr.exe`. Use the full release package, not just the EXE.
+If only the EXE is copied, the GUI offers to download the full package and restore the missing runtime files; the CLI does the same with `--repair`. The repair download is verified against `SHA256SUMS.txt`. Without repair, the GUI and CLI report the exact missing path before downloading, for example `Bin\7zr.exe`.
+
+## Release assets
+
+Each release provides:
+
+| Asset | Purpose |
+|---|---|
+| `Portable.Brave.Updater.v<version>.zip` | Full package, recommended for manual download (Windows can extract it without extra tools) |
+| `Portable.Brave.Updater.v<version>.7z` | Full package for self-update and backward compatibility |
+| `Portable.Brave.Updater.v<version>.exe` | Bootstrap EXE; downloads and restores the full package on first run |
+| `SHA256SUMS.txt` | SHA256 checksums for all assets |
 
 ## Notice of Non-Affiliation and Disclaimer
 PorBraveUpd is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Brave™, or any of its subsidiaries or its affiliates.

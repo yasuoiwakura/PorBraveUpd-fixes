@@ -23,9 +23,16 @@ namespace Brave_Updater
         public bool CheckOnly;
         public bool DryRun;
         public bool Quiet;
+        public bool Repair;
+        public bool UpdateSpecified;
         public string LogPath;
         public bool WaitForBrave;
         public int TimeoutSeconds = 300;
+        public bool PortableAppsInstall;
+        public string PortableAppsTarget = "BravePortable";
+        public string PortableAppsDir;
+        public string PortableAppsStartExe;
+        public bool PortableAppsBackup;
         public readonly List<string> BraveArguments = new List<string>();
         public string Error;
 
@@ -43,6 +50,7 @@ namespace Brave_Updater
             bool sawIfNew = false;
             bool sawUpdate = false;
             bool sawTimeout = false;
+            bool sawPortableAppsOption = false;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -90,6 +98,7 @@ namespace Brave_Updater
                         break;
                     case "--update":
                         sawUpdate = true;
+                        options.UpdateSpecified = true;
                         value = value ?? TakeValue(args, ref i, name, options);
                         if (options.Error != null)
                         {
@@ -143,6 +152,9 @@ namespace Brave_Updater
                     case "--quiet":
                         options.Quiet = true;
                         break;
+                    case "--repair":
+                        options.Repair = true;
+                        break;
                     case "--log":
                         value = value ?? TakeValue(args, ref i, name, options);
                         if (options.Error != null)
@@ -173,6 +185,65 @@ namespace Brave_Updater
                             return options;
                         }
                         options.TimeoutSeconds = timeout;
+                        break;
+                    case "--portableapps-install":
+                        options.PortableAppsInstall = true;
+                        if (value != null)
+                        {
+                            if (string.IsNullOrWhiteSpace(value))
+                            {
+                                options.Error = "--portableapps-install expects a folder name or no value.";
+                                return options;
+                            }
+
+                            options.PortableAppsTarget = value;
+                        }
+                        break;
+                    case "--portableapps-target":
+                        sawPortableAppsOption = true;
+                        value = value ?? TakeValue(args, ref i, name, options);
+                        if (options.Error != null)
+                        {
+                            return options;
+                        }
+                        if (string.IsNullOrWhiteSpace(value))
+                        {
+                            options.Error = "--portableapps-target requires a folder name.";
+                            return options;
+                        }
+                        options.PortableAppsTarget = value;
+                        break;
+                    case "--portableapps-dir":
+                        sawPortableAppsOption = true;
+                        value = value ?? TakeValue(args, ref i, name, options);
+                        if (options.Error != null)
+                        {
+                            return options;
+                        }
+                        if (string.IsNullOrWhiteSpace(value))
+                        {
+                            options.Error = "--portableapps-dir requires a path.";
+                            return options;
+                        }
+                        options.PortableAppsDir = value;
+                        break;
+                    case "--portableapps-start-exe":
+                        sawPortableAppsOption = true;
+                        value = value ?? TakeValue(args, ref i, name, options);
+                        if (options.Error != null)
+                        {
+                            return options;
+                        }
+                        if (string.IsNullOrWhiteSpace(value))
+                        {
+                            options.Error = "--portableapps-start-exe requires a path.";
+                            return options;
+                        }
+                        options.PortableAppsStartExe = value;
+                        break;
+                    case "--portableapps-backup":
+                        sawPortableAppsOption = true;
+                        options.PortableAppsBackup = true;
                         break;
                     default:
                         options.Error = "Unknown option: " + name;
@@ -209,6 +280,27 @@ namespace Brave_Updater
             {
                 options.Error = "Arguments after '--' require --launch-brave.";
                 return options;
+            }
+
+            if (sawPortableAppsOption && !options.PortableAppsInstall)
+            {
+                options.Error = "--portableapps-* options require --portableapps-install.";
+                return options;
+            }
+
+            if (options.PortableAppsInstall)
+            {
+                if (sawUpdate || options.LaunchBrave || options.CheckOnly || options.Repair || options.WaitForBrave)
+                {
+                    options.Error = "--portableapps-install cannot be combined with update, launch, check, repair or wait options.";
+                    return options;
+                }
+
+                if (options.Force)
+                {
+                    options.Error = "--portableapps-install cannot be combined with --force.";
+                    return options;
+                }
             }
 
             if (!sawUpdate)
@@ -267,9 +359,15 @@ Options:
   --check                   Check versions only, do not install
   --dry-run                 Show the plan, do not install
   --quiet                   No GUI or dialogs; logs to stdout/stderr
+  --repair                  Download the full package and restore runtime files
   --log <path>              Also write a log file
   --wait-for-brave          Wait while Brave is running
   --timeout <seconds>       Maximum wait time (default: 300)
+  --portableapps-install    Copy updater files to the running PortableApps platform
+  --portableapps-target X   Target folder under Apps (default: BravePortable)
+  --portableapps-dir <path> PortableApps apps folder or portable root
+  --portableapps-start-exe  Start.exe or PortableAppsPlatform.exe (fallback)
+  --portableapps-backup     Back up existing PortableApps metadata
   --help                    Show this help
   --version                 Show the application version
 
@@ -278,6 +376,8 @@ Exit codes:
   2 invalid arguments        3 Brave still running / timeout
   4 network or check error   5 update available (--check)
   6 launch failed or edition not unique
+  7 required runtime files missing
+  8 PortableApps location not found or ambiguous
 ";
     }
 }
