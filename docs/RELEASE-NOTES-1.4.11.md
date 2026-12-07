@@ -8,6 +8,7 @@ Incremental release on top of `1.4.10`.
 - The GUI offers the repair when runtime files are missing. The CLI uses the new `--repair` option; without it, missing runtime files still exit with code `7`.
 - New release assets: `Portable.Brave.Updater.v<version>.zip` (recommended for manual download), the existing `.7z` for self-update and backward compatibility, and a bootstrap `Portable.Brave.Updater.v<version>.exe`.
 - ZIP extraction uses the built-in .NET `System.IO.Compression.ZipFile`, so no external tool is required for repair.
+- Fix: generated `Update.cmd` uses `exit /b` (not `exit`) so a calling parent batch can continue.
 
 ## Validation
 
