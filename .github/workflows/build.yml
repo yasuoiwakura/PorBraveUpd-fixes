@@ -78,6 +78,8 @@ jobs:
           name: portable-brave-updater
           path: |
             dist/Portable.Brave.Updater.v*.7z
+            dist/Portable.Brave.Updater.v*.zip
+            dist/Portable.Brave.Updater.v*.exe
             dist/SHA256SUMS.txt
             dist/BUILD-INFO.txt
           if-no-files-found: error
@@ -90,6 +92,8 @@ jobs:
           name: portable-brave-updater-dev-${{ steps.meta.outputs.timestamp }}-${{ steps.meta.outputs.sha }}
           path: |
             dist/Portable.Brave.Updater.v*.7z
+            dist/Portable.Brave.Updater.v*.zip
+            dist/Portable.Brave.Updater.v*.exe
             dist/SHA256SUMS.txt
             dist/BUILD-INFO.txt
           if-no-files-found: error

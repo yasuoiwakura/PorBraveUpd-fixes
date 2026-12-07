@@ -40,10 +40,14 @@ jobs:
           $asmVersion = Select-String -LiteralPath "Properties/AssemblyInfo.cs" -Pattern 'AssemblyFileVersion\("([^"]+)"\)' | ForEach-Object { $_.Matches[0].Groups[1].Value } | Select-Object -First 1
           if ($tagVersion -ne $fileVersion) { throw "Tag $tagVersion != Version.txt $fileVersion" }
           if ($tagVersion -ne $asmVersion) { throw "Tag $tagVersion != AssemblyFileVersion $asmVersion" }
-          $archive = Get-ChildItem -LiteralPath "dist" -Filter "Portable.Brave.Updater.v*.7z" | Select-Object -First 1
-          if (-not $archive) { throw "Release-Archiv fehlt" }
-          $expected = "Portable.Brave.Updater.v$tagVersion.7z"
-          if ($archive.Name -ne $expected) { throw "Assetname $($archive.Name) != $expected" }
+
+          foreach ($suffix in @('.7z', '.zip', '.exe')) {
+            $expected = "Portable.Brave.Updater.v$tagVersion$suffix"
+            $asset = Join-Path "dist" $expected
+            if (-not (Test-Path -LiteralPath $asset)) { throw "Release-Asset fehlt: $expected" }
+          }
+          if (-not (Test-Path -LiteralPath "dist/SHA256SUMS.txt")) { throw "SHA256SUMS.txt fehlt" }
+
           $notesFile = "docs/RELEASE-NOTES-$tagVersion.md"
           if (-not (Test-Path -LiteralPath $notesFile)) { throw "Missing release notes: $notesFile" }
           $changelog = Get-Content -LiteralPath "CHANGELOG.md" -Raw
@@ -59,11 +63,17 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $tagVersion = $tag.Substring(1)
-          $archive = Get-ChildItem -LiteralPath "dist" -Filter "Portable.Brave.Updater.v*.7z" | Select-Object -First 1
           $notesFile = "docs/RELEASE-NOTES-$tagVersion.md"
+          $assets = @(
+            "dist/Portable.Brave.Updater.v$tagVersion.7z",
+            "dist/Portable.Brave.Updater.v$tagVersion.zip",
+            "dist/Portable.Brave.Updater.v$tagVersion.exe",
+            "dist/SHA256SUMS.txt"
+          )
+
           if (Test-Path -LiteralPath $notesFile) {
-            gh release create $tag $archive.FullName "dist/SHA256SUMS.txt" --title "Portable Brave Updater $tag" --notes-file $notesFile --verify-tag
+            gh release create $tag @assets --title "Portable Brave Updater $tag" --notes-file $notesFile --verify-tag
           } else {
-            gh release create $tag $archive.FullName "dist/SHA256SUMS.txt" --title "Portable Brave Updater $tag" --notes "Release $tag" --verify-tag
+            gh release create $tag @assets --title "Portable Brave Updater $tag" --notes "Release $tag" --verify-tag
           }
           if ($LASTEXITCODE -ne 0) { throw "Release-Erstellung fehlgeschlagen" }
