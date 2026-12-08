@@ -6,6 +6,12 @@ All notable changes to this fork.
 
 _No unreleased changes yet._
 
+## 1.4.12 - 2026-12-07
+
+### Fixed
+
+- Release workflow now uploads `.zip`, `.7z`, bootstrap `.exe` and `SHA256SUMS.txt` (fixes missing self-repair ZIP asset in v1.4.11 release).
+
 ## 1.4.11 - 2026-11-08
 
 ### Added
